@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Abacato Games</title>
     <meta name="description" content="Tiny games for curious minds.">
+    <script>
+        /* set the theme before first paint: saved choice, else device setting */
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem("theme"); } catch (e) {}
+            var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme = dark ? "dark" : "light";
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Press+Start+2P&display=swap">
@@ -13,7 +22,20 @@
 <body>
     <div class="grain" aria-hidden="true"></div>
 
+    <button class="theme-toggle" type="button" aria-label="Switch to night theme">
+        <!-- pixel moon -->
+        <svg class="theme-toggle__moon" viewBox="0 0 11 11" aria-hidden="true">
+            <path fill="currentColor" d="M3 0h4v1H3zM2 1h4v1H2zM1 2h4v1H1zM1 3h3v1H1zM0 4h4v1H0zM0 5h4v1H0zM0 6h4v1H0zM10 6h1v1H10zM1 7h4v1H1zM9 7h2v1H9zM1 8h9v1H1zM2 9h7v1H2zM3 10h5v1H3z"/>
+        </svg>
+        <!-- pixel sun -->
+        <svg class="theme-toggle__sun" viewBox="0 0 11 11" aria-hidden="true">
+            <path fill="currentColor" d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9zM4 3h3v1H4zM3 4h5v3H3zM4 7h3v1H4z"/>
+        </svg>
+    </button>
+
     <div class="sky" aria-hidden="true">
+        <div class="stars"></div>
+
         <div class="sun">
             <div class="sun__core"></div>
             <div class="sun__halo"></div>
@@ -113,5 +135,32 @@
     <footer>
         <p>© 2026 Abacato Games</p>
     </footer>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var btn = document.querySelector(".theme-toggle");
+            var media = matchMedia("(prefers-color-scheme: dark)");
+
+            function apply(theme) {
+                root.dataset.theme = theme;
+                btn.setAttribute("aria-label", theme === "dark" ? "Switch to day theme" : "Switch to night theme");
+            }
+
+            apply(root.dataset.theme);
+
+            btn.addEventListener("click", function () {
+                var next = root.dataset.theme === "dark" ? "light" : "dark";
+                apply(next);
+                try { localStorage.setItem("theme", next); } catch (e) {}
+            });
+
+            /* follow device changes until the visitor picks a theme */
+            media.addEventListener("change", function (e) {
+                var saved = null;
+                try { saved = localStorage.getItem("theme"); } catch (err) {}
+                if (!saved) apply(e.matches ? "dark" : "light");
+            });
+        })();
+    </script>
 </body>
 </html>

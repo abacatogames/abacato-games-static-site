@@ -597,6 +597,194 @@ footer    { animation: rise 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) 0.66s both; }
     to   { opacity: 1; translate: 0 0; }
 }
 
+/* --- Stars (only visible at night) --- */
+.stars {
+    position: absolute;
+    inset: 0 0 35% 0;
+    opacity: 0;
+}
+
+.stars::before,
+.stars::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat;
+    animation: twinkle 4s ease-in-out infinite;
+}
+
+/* two offset tiles of tiny square "pixel" stars */
+.stars::before {
+    background-image:
+        radial-gradient(1.5px 1.5px at 20px 30px, #fff 99%, transparent),
+        radial-gradient(1px 1px at 120px 80px, #fff 99%, transparent),
+        radial-gradient(2px 2px at 200px 150px, #FFF3C4 99%, transparent),
+        radial-gradient(1px 1px at 60px 190px, #fff 99%, transparent),
+        radial-gradient(1.5px 1.5px at 260px 40px, #DCE6FF 99%, transparent);
+    background-size: 300px 220px;
+}
+
+.stars::after {
+    background-image:
+        radial-gradient(1px 1px at 90px 20px, #fff 99%, transparent),
+        radial-gradient(2px 2px at 170px 110px, #DCE6FF 99%, transparent),
+        radial-gradient(1px 1px at 30px 140px, #fff 99%, transparent),
+        radial-gradient(1.5px 1.5px at 230px 200px, #fff 99%, transparent);
+    background-size: 270px 250px;
+    background-position: 130px 60px;
+    animation-delay: -2s;
+    animation-duration: 5.5s;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.45; }
+}
+
+/* --- Day/night toggle --- */
+.theme-toggle {
+    position: fixed;
+    top: clamp(14px, 2vw, 24px);
+    left: clamp(14px, 2vw, 24px);
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ink);
+    background: rgba(253, 254, 255, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 4px 14px rgba(27, 42, 65, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-toggle:hover {
+    background: rgba(253, 254, 255, 0.75);
+    transform: rotate(-8deg) scale(1.06);
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid var(--accent-red);
+    outline-offset: 4px;
+}
+
+.theme-toggle svg {
+    width: 22px;
+    height: 22px;
+    shape-rendering: crispEdges;
+}
+
+/* day shows the moon (go to night); night shows the sun (go to day) */
+.theme-toggle__sun { display: none; }
+[data-theme="dark"] .theme-toggle__sun  { display: block; }
+[data-theme="dark"] .theme-toggle__moon { display: none; }
+
+[data-theme="dark"] .theme-toggle {
+    background: rgba(22, 32, 59, 0.6);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .theme-toggle:hover {
+    background: rgba(30, 42, 75, 0.8);
+}
+
+/* --- Night theme ---
+   data-theme is set on <html> by the inline script in index.html:
+   the saved toggle choice, else the device's dark-mode setting. */
+:root { color-scheme: light; }
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --sky-pale:   #070D1F;
+    --sky-soft:   #0E1A38;
+    --sky-mid:    #172A55;
+    --sky-deep:   #223A6E;
+    --cloud:      #3A4A72;
+    --ink:        #E8EEF8;
+    --ink-soft:   #A7B4CB;
+    --paper:      #16203B;
+    --paper-warm: #1D2847;
+}
+
+[data-theme="dark"] body {
+    background:
+        radial-gradient(ellipse 70% 50% at 82% 12%, rgba(190, 210, 255, 0.16), rgba(190, 210, 255, 0) 60%),
+        linear-gradient(180deg,
+            var(--sky-pale) 0%,
+            var(--sky-soft) 35%,
+            var(--sky-mid) 70%,
+            var(--sky-deep) 100%
+        );
+    background-attachment: fixed;
+}
+
+[data-theme="dark"] .stars { opacity: 1; }
+
+/* sun becomes a moon: pale, cratered, not spinning */
+[data-theme="dark"] .sun { animation: none; }
+
+[data-theme="dark"] .sun__core {
+    background:
+        radial-gradient(circle at 62% 38%, rgba(160, 165, 185, 0.45) 0 9%, transparent 10%),
+        radial-gradient(circle at 38% 64%, rgba(160, 165, 185, 0.38) 0 13%, transparent 14%),
+        radial-gradient(circle at 70% 70%, rgba(160, 165, 185, 0.3) 0 6%, transparent 7%),
+        radial-gradient(circle at 35% 35%, #FFFDF2 0%, #EDEBDD 60%, #C9CBD6 100%);
+    box-shadow:
+        0 0 50px 8px rgba(210, 225, 255, 0.35),
+        0 0 110px 30px rgba(170, 195, 255, 0.15);
+}
+
+[data-theme="dark"] .sun__halo {
+    background: radial-gradient(circle, rgba(200, 215, 255, 0.22) 0%, rgba(200, 215, 255, 0) 70%);
+}
+
+[data-theme="dark"] .cloud g { fill: var(--cloud); }
+[data-theme="dark"] .cloud { filter: none; }
+[data-theme="dark"] .cloud--1 { opacity: 0.55; }
+[data-theme="dark"] .cloud--2 { opacity: 0.45; }
+[data-theme="dark"] .cloud--3 { opacity: 0.4; }
+
+[data-theme="dark"] .hill--back path { fill: #1F3B3A; }
+[data-theme="dark"] .hill--front path { fill: #173029; }
+
+[data-theme="dark"] .section__head {
+    background: rgba(22, 32, 59, 0.6);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] details.section > .section__head:hover {
+    background: rgba(30, 42, 75, 0.8);
+}
+
+[data-theme="dark"] .card::before,
+[data-theme="dark"] .contact::before {
+    background:
+        radial-gradient(circle at 20% 0%, rgba(255, 217, 118, 0.08), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 40%);
+}
+
+[data-theme="dark"] .card__tag { background: rgba(255, 255, 255, 0.08); }
+
+[data-theme="dark"] .card__tag--live {
+    color: #FFB3AE;
+    background: rgba(217, 83, 79, 0.22);
+}
+
+/* yellow buttons keep dark text */
+[data-theme="dark"] .card__cta { color: #1B2A41; }
+
+[data-theme="dark"] .card__cta--ghost {
+    color: var(--ink-soft);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+[data-theme="dark"] .wordmark { text-shadow: 3px 3px 0 rgba(217, 83, 79, 0.55); }
+[data-theme="dark"] .logo { filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5)); }
+
 /* --- Responsive --- */
 @media (max-width: 720px) {
     .sun {
