@@ -15,8 +15,6 @@
     --accent-red: #D9534F;
     --accent-soft:#E8B86F;
 
-    --shadow-paper: 0 12px 28px rgba(27, 42, 65, 0.18), 0 2px 4px rgba(27, 42, 65, 0.08);
-    --shadow-lift:  0 22px 44px rgba(27, 42, 65, 0.26), 0 4px 8px rgba(27, 42, 65, 0.10);
 
     --pixel-font: "Press Start 2P", "Courier New", ui-monospace, monospace;
     --display-font: var(--pixel-font);
@@ -369,6 +367,9 @@ details[open] > .section__head .chevron {
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: clamp(20px, 2.8vw, 36px);
     width: 100%;
+    /* breathing room so hover lift + rotation aren't cut by
+       the overflow: clip on details::details-content */
+    padding-block: 12px 8px;
 }
 
 .card {
@@ -380,17 +381,19 @@ details[open] > .section__head .chevron {
     padding: clamp(28px, 3.2vw, 44px);
     background: var(--paper);
     border-radius: 24px;
-    box-shadow: var(--shadow-paper);
     text-decoration: none;
     color: var(--ink);
-    transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.4s ease;
+    transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
     overflow: hidden;
+    /* smoother anti-aliasing on the rotated rounded edge */
+    outline: 1px solid transparent;
 }
 
 .card::before {
     content: "";
     position: absolute;
     inset: 0;
+    border-radius: inherit;
     background:
         radial-gradient(circle at 20% 0%, rgba(255, 217, 118, 0.18), transparent 60%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 40%);
@@ -398,12 +401,15 @@ details[open] > .section__head .chevron {
 }
 
 .card--play       { transform: rotate(-1.1deg); }
+/* vary the tilt per card; :where() keeps specificity low so :hover and the
+   mobile reset still win */
+.card--play:where(:nth-child(3n+2)) { transform: rotate(0.9deg); }
+.card--play:where(:nth-child(3n))   { transform: rotate(-0.5deg); }
 .card--soon       { transform: rotate(1deg); background: var(--paper-warm); }
 .card--soon:nth-of-type(3) { transform: rotate(-0.6deg); }
 
 .card--play:hover {
     transform: rotate(0deg) translateY(-6px);
-    box-shadow: var(--shadow-lift);
 }
 
 .card__tag {
@@ -531,7 +537,6 @@ details[open] > .section__head .chevron {
     padding: clamp(28px, 3.2vw, 44px);
     background: var(--paper);
     border-radius: 24px;
-    box-shadow: var(--shadow-paper);
     position: relative;
     overflow: hidden;
 }
